@@ -5,15 +5,10 @@
 -- Disable automatic root detection for monorepos - always use cwd
 vim.g.root_spec = { "cwd" }
 
-vim.opt.wrap = true
+-- Use intelephense instead of phpactor (better cross-file gd, no composer.json required at root)
+vim.g.lazyvim_php_lsp = "intelephense"
 
--- Disable inlay hints (ghost type annotations from LSP)
-vim.g.lazyvim_inlay_hints = false
-vim.api.nvim_create_autocmd("LspAttach", {
-  callback = function(args)
-    vim.lsp.inlay_hint.enable(false, { bufnr = args.buf })
-  end,
-})
+vim.opt.wrap = true
 
 -- Blinking cursor
 vim.opt.guicursor = {

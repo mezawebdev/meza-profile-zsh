@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Claude Code statusline: branch | model | dir | tokens
+# Receives the statusline JSON payload on stdin.
+
+input=$(cat)
+
+branch=$(echo "$input" | jq -r '.workspace.project_dir' | xargs -I {} git -C {} rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'no-git')
+model=$(echo "$input" | jq -r '.model.display_name')
+project=$(echo "$input" | jq -r '.workspace.project_dir' | xargs basename)
+total_in=$(echo "$input" | jq -r '.context_window.total_input_tokens')
+total_out=$(echo "$input" | jq -r '.context_window.total_output_tokens')
+used=$((total_in + total_out))
+
+printf "branch: %s | model: %s | dir: %s | tokens: %s" \
+  "$branch" "$model" "$project" "$used"
