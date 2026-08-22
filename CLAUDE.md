@@ -11,8 +11,10 @@ A personal dotfiles/profile repo for macOS + zsh. It contains shell configuratio
 - `.zsh-profile` - Main shell profile (aliases, functions, PATH). Sourced via `source ~/meza-profile-zsh/.zsh-profile`.
 - `.local-profile` - Machine-local secrets and env vars (gitignored). Sourced at the end of `.zsh-profile`.
 - `bin/` - Executable scripts added to PATH.
-- `claude/` - Claude Code config dir (`CLAUDE_CONFIG_DIR`). Only `claude/settings.json`, `claude/agents/`, and `claude/commands/` are tracked; everything else is gitignored.
-- `nvim/` - LazyVim-based Neovim config. Symlinked to `~/.config/nvim` via `bin/setup-nvim`.
+- `claude/` - Claude Code config dir. Symlinked to `~/.claude`. Only `claude/settings.json`, `claude/agents/`, `claude/commands/`, and `claude/skills/` are tracked; everything else is gitignored.
+- `nvim/` - LazyVim-based Neovim config. Symlinked to `~/.config/nvim`.
+- `opencode/` - OpenCode AI agent config. Symlinked to `~/.config/opencode`.
+- `opencode-home.json` - OpenCode restrictive permissions for home dir. Symlinked to `~/opencode.json`.
 - `lazygit/config.yml` - Lazygit config (referenced by `LG_CONFIG_FILE` env var). Includes a `<C-a>` custom command that runs `ai_commit_generator`.
 - `warp/` - Warp terminal keybindings and themes.
 - `glow/theme.json` - Glow markdown renderer theme.
@@ -23,7 +25,7 @@ A personal dotfiles/profile repo for macOS + zsh. It contains shell configuratio
 - `new-worktree` - Python script to create git worktrees at `~/Worktrees/{repo}-{branch}-{name}`. Auto-copies `.env*`, `.nvmrc`, `.npmrc` into the new worktree and runs `nvm use && npm i`. Shell wrapper `nwt` calls this and `cd`s into the result.
 - `ai_commit_generator` - Python script that generates commit messages via Gemini API from staged diffs, copies to clipboard, and shows macOS notification. Integrated into Lazygit via `<C-a>`.
 - `compress_to_webp` - Batch image converter using ffmpeg. Usage: `compress_to_webp -i <dir> [-o <dir>] [-w <width>] [-q <quality>]`.
-- `setup-nvim` - Creates symlink from `nvim/` to `~/.config/nvim`.
+- `setup-profile` - Idempotent setup script. Creates symlinks for nvim, opencode, and opencode-home configs.
 
 ## Claude Code Configuration
 
