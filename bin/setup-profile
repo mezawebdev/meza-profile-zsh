@@ -48,6 +48,18 @@ setup_symlink "$REPO_DIR/opencode" "$HOME/.config/opencode" "opencode"
 # Claude Code
 setup_symlink "$REPO_DIR/claude" "$HOME/.claude" "claude"
 
+# Harness-agnostic agent config (canonical source of truth).
+# skills/commands/agents live in $REPO_DIR/agents and are consumed by each
+# harness via relative symlinks committed inside claude/ and opencode/
+# (e.g. claude/skills -> ../agents/skills). Those relative links travel in
+# git, so the two whole-dir symlinks above (claude, opencode) are all that's
+# needed to wire every harness on a fresh machine. This guard just ensures
+# the canonical dir exists so a bare clone can't have dangling links.
+if [ ! -d "$REPO_DIR/agents" ]; then
+  echo "Note: $REPO_DIR/agents not found — harness-agnostic config absent."
+  echo "      claude/ and opencode/ sub-links may dangle until it exists."
+fi
+
 # OpenCode home directory override (restrictive permissions)
 if [ -f "$REPO_DIR/opencode-home.json" ]; then
   setup_symlink "$REPO_DIR/opencode-home.json" "$HOME/opencode.json" "opencode-home"
