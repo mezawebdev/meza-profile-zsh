@@ -2,7 +2,12 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "openrouter/moonshotai/kimi-k3",
   "small_model": "openrouter/deepseek/deepseek-v3.2",
-  "permission": "allow",
+  "permission": {
+    "*": "allow",
+    "skill": {
+      "i-have-adhd": "ask"
+    }
+  },
   "mcp": {
     "chrome-devtools": {
       "type": "local",
