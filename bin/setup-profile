@@ -1,0 +1,68 @@
+#!/bin/bash
+
+REPO_DIR="$HOME/meza-profile-zsh"
+
+setup_symlink() {
+  local source="$1"
+  local target="$2"
+  local name="$3"
+
+  # Check if source exists
+  if [ ! -d "$source" ] && [ ! -f "$source" ]; then
+    echo "Error: $source does not exist"
+    echo "Make sure your $name config is in the repo first"
+    return 1
+  fi
+
+  # Ensure target directory exists
+  mkdir -p "$(dirname "$target")"
+
+  # Handle existing target
+  if [ -L "$target" ]; then
+    local current_target=$(readlink "$target")
+    if [ "$current_target" = "$source" ]; then
+      echo "✓ $name symlink already configured: $target -> $source"
+      return 0
+    else
+      echo "Updating $name symlink: $target"
+      echo "  Old: $current_target"
+      echo "  New: $source"
+      rm "$target"
+    fi
+  elif [ -e "$target" ]; then
+    echo "Backing up existing $name config: $target -> ${target}.backup"
+    mv "$target" "${target}.backup"
+  fi
+
+  # Create symlink
+  ln -s "$source" "$target"
+  echo "✓ Created $name symlink: $target -> $source"
+}
+
+# Neovim
+setup_symlink "$REPO_DIR/nvim" "$HOME/.config/nvim" "nvim"
+
+# OpenCode
+setup_symlink "$REPO_DIR/opencode" "$HOME/.config/opencode" "opencode"
+
+# Claude Code
+setup_symlink "$REPO_DIR/claude" "$HOME/.claude" "claude"
+
+# Harness-agnostic agent config (canonical source of truth).
+# skills/commands/agents live in $REPO_DIR/agents and are consumed by each
+# harness via relative symlinks committed inside claude/ and opencode/
+# (e.g. claude/skills -> ../agents/skills). Those relative links travel in
+# git, so the two whole-dir symlinks above (claude, opencode) are all that's
+# needed to wire every harness on a fresh machine. This guard just ensures
+# the canonical dir exists so a bare clone can't have dangling links.
+if [ ! -d "$REPO_DIR/agents" ]; then
+  echo "Note: $REPO_DIR/agents not found — harness-agnostic config absent."
+  echo "      claude/ and opencode/ sub-links may dangle until it exists."
+fi
+
+# OpenCode home directory override (restrictive permissions)
+if [ -f "$REPO_DIR/opencode-home.json" ]; then
+  setup_symlink "$REPO_DIR/opencode-home.json" "$HOME/opencode.json" "opencode-home"
+fi
+
+echo "Setup complete"

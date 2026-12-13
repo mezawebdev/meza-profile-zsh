@@ -11,8 +11,11 @@ A personal dotfiles/profile repo for macOS + zsh. It contains shell configuratio
 - `.zsh-profile` - Main shell profile (aliases, functions, PATH). Sourced via `source ~/meza-profile-zsh/.zsh-profile`.
 - `.local-profile` - Machine-local secrets and env vars (gitignored). Sourced at the end of `.zsh-profile`.
 - `bin/` - Executable scripts added to PATH.
-- `claude/` - Claude Code config dir (`CLAUDE_CONFIG_DIR`). Only `claude/settings.json`, `claude/agents/`, and `claude/commands/` are tracked; everything else is gitignored.
-- `nvim/` - LazyVim-based Neovim config. Symlinked to `~/.config/nvim` via `bin/setup-nvim`.
+- `agents/` - **Canonical harness-agnostic agent config.** `skills/`, `commands/`, `agents/` live here as the single source of truth, consumed by each harness via relative symlinks (`claude/skills -> ../agents/skills`, `opencode/skills -> ../agents/skills`, etc.). Edit files here, not under `claude/` or `opencode/`.
+- `claude/` - Claude Code config dir. Symlinked to `~/.claude`. `claude/agents`, `claude/commands`, `claude/skills` are relative symlinks into `agents/`; `claude/settings.json` is tracked; everything else is gitignored local state.
+- `nvim/` - LazyVim-based Neovim config. Symlinked to `~/.config/nvim`.
+- `opencode/` - OpenCode AI agent config. Symlinked to `~/.config/opencode`. `opencode/agents`, `opencode/commands`, `opencode/skills` are relative symlinks into `agents/`.
+- `opencode-home.json` - OpenCode restrictive permissions for home dir. Symlinked to `~/opencode.json`.
 - `lazygit/config.yml` - Lazygit config (referenced by `LG_CONFIG_FILE` env var). Includes a `<C-a>` custom command that runs `ai_commit_generator`.
 - `warp/` - Warp terminal keybindings and themes.
 - `glow/theme.json` - Glow markdown renderer theme.
@@ -23,17 +26,19 @@ A personal dotfiles/profile repo for macOS + zsh. It contains shell configuratio
 - `new-worktree` - Python script to create git worktrees at `~/Worktrees/{repo}-{branch}-{name}`. Auto-copies `.env*`, `.nvmrc`, `.npmrc` into the new worktree and runs `nvm use && npm i`. Shell wrapper `nwt` calls this and `cd`s into the result.
 - `ai_commit_generator` - Python script that generates commit messages via Gemini API from staged diffs, copies to clipboard, and shows macOS notification. Integrated into Lazygit via `<C-a>`.
 - `compress_to_webp` - Batch image converter using ffmpeg. Usage: `compress_to_webp -i <dir> [-o <dir>] [-w <width>] [-q <quality>]`.
-- `setup-nvim` - Creates symlink from `nvim/` to `~/.config/nvim`.
+- `setup-profile` - Idempotent setup script. Creates symlinks for nvim, opencode, and opencode-home configs.
+
+## Agent Configuration (harness-agnostic)
+
+Custom agents, commands, and skills are defined **once** in `agents/` and shared by Claude Code and opencode via symlinks. The same files work in both harnesses:
+
+- **Agents** (`agents/agents/`): `atomic-design-architect`, `e2e-testing-expert`, `spec-maintainer`, `testing-expert`, `typescript-expert`, `worker`. Frontmatter is dual-compatible — `mode: subagent` (opencode; ignored by Claude), no `model:` (each harness uses its default), `color:` uses opencode's enum (`warning|success|info|accent|...`).
+- **Commands** (`agents/commands/`): `/cmux-dispatch`, `/parallel-orchestrator`, `/parallel-worker <name>`, `/what`.
+- **Skills** (`agents/skills/`): `changes`, `commit`, `recap`, `summary`, `tldr`, `i-have-adhd`.
+
+To add a new one, drop it in `agents/{agents,commands,skills}/` — both harnesses pick it up on next session. No per-harness copies.
 
 ## Claude Code Configuration
-
-### Agents (`claude/agents/`)
-Custom agent definitions: `atomic-design-architect`, `e2e-testing-expert`, `spec-maintainer`, `testing-expert`, `typescript-expert`, `worker`.
-
-### Commands (`claude/commands/`)
-- `/cmux-dispatch` - Dispatches prompts to new cmux tabs via `cmux-dispatch-claude`.
-- `/parallel-orchestrator` - Coordinates parallel work: analyzes tasks, creates assignments in `.claude/parallel/`, tracks worker status.
-- `/parallel-worker <name>` - Worker agent that reads assignment from `.claude/parallel/<name>/task.md`, creates worktree via `nwt`, updates status files. Human-in-the-loop: never commits or pushes without approval.
 
 ### Plugins (settings.json)
 Enabled: `superpowers`, `typescript-lsp`, `code-simplifier`, `playwright`, `frontend-design`.
